@@ -14,16 +14,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
       - name: Configure Android SDK
         run: |
+          test -n "$ANDROID_HOME"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          test -d "$ANDROID_HOME/platforms" || (echo "Android SDK platforms directory missing"; exit 1)
+          test -d "$ANDROID_HOME/platforms/android-35" || (echo "Android SDK platform 35 missing"; exit 1)
+          test -d "$ANDROID_HOME/build-tools/35.0.0" || (echo "Android build-tools 35.0.0 missing"; exit 1)
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4

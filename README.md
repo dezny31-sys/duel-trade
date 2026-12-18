@@ -40,7 +40,7 @@ gradle assembleDebug
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-GitHub Actions installs the Android SDK packages and builds the debug APK on pushes to `main` and on manual workflow dispatch. When the workflow is allowed to run, the APK is uploaded as the `duel-trade-apk` artifact.
+GitHub Actions uses the hosted runner's Android SDK (platform 35 and build-tools 35.0.0) and Gradle 8.9 to build the debug APK on pushes to `main` and on manual workflow dispatch. When the workflow is allowed to run, the APK is uploaded as the `duel-trade-apk` artifact.
 
 ## Database migration awaiting approval
 
