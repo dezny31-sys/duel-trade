@@ -185,18 +185,18 @@ fun DuelApp() {
         }
     }
 
-    val rankedPlayers = players.sortedByDescending { player ->
+    val rankedPlayers: List<CloudPlayer> = players.sortedByDescending { player ->
         player.startingBalance + trades.filter { it.userId == player.userId }.sumOf { it.pnl }
     }
-    val currentUserId = session?.userId
-    val myTrades = trades.filter { it.userId == currentUserId }
+    val currentUserId: String? = session?.userId
+    val myTrades: List<CloudTrade> = trades.filter { it.userId == currentUserId }
     val myStartingBalance = players.firstOrNull { it.userId == currentUserId }?.startingBalance
         ?: startingBalance.toDouble()
     val myNet = myTrades.sumOf { it.pnl }
     val periodTrades = myTrades.inPeriod(selectedPeriod)
     val periodWins = periodTrades.count { it.outcome == "win" }
-    val bestTrade = myTrades.maxByOrNull { it.pnl }
-    val worstTrade = myTrades.minByOrNull { it.pnl }
+    val bestTrade: CloudTrade? = myTrades.maxByOrNull { it.pnl }
+    val worstTrade: CloudTrade? = myTrades.minByOrNull { it.pnl }
     val yearlyTrades = myTrades.inPeriod("YEAR")
     val yearlyWins = yearlyTrades.count { it.outcome == "win" }
 
@@ -366,12 +366,14 @@ fun DuelApp() {
                                 if (rankedPlayers.isEmpty()) {
                                     Text("Waiting for the challenge to sync…", color = secondaryText, fontSize = 12.sp)
                                 }
-                                rankedPlayers.forEachIndexed { index, player ->
-                                    val playerTrades = trades.filter { it.userId == player.userId }
-                                    val net = playerTrades.sumOf { it.pnl }
-                                    val wins = playerTrades.count { it.outcome == "win" }
-                                    val losses = playerTrades.count { it.outcome == "loss" }
-                                    val rate = if (playerTrades.isEmpty()) 0 else wins * 100 / playerTrades.size
+                                for (index in rankedPlayers.indices) {
+                                    val player: CloudPlayer = rankedPlayers[index]
+                                    val playerTrades: List<CloudTrade> =
+                                        trades.filter { trade: CloudTrade -> trade.userId == player.userId }
+                                    val net: Double = playerTrades.sumOf { trade -> trade.pnl }
+                                    val wins: Int = playerTrades.count { trade -> trade.outcome == "win" }
+                                    val losses: Int = playerTrades.count { trade -> trade.outcome == "loss" }
+                                    val rate: Int = if (playerTrades.isEmpty()) 0 else (wins * 100) / playerTrades.size
                                     Row(
                                         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
